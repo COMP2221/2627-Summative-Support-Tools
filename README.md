@@ -1,6 +1,7 @@
-# RetroCore student kit
+# RetroCore Test Kit
 
 Run `check.sh` to see how your submission is doing before you upload it.
+It is recommended you git pull when ever you test to make sure you have the latest version.
 
 ## Setup (once)
 
@@ -11,7 +12,15 @@ preview needs one Python package:
 python3 -m pip install -r requirements.txt
 ```
 
-Put your `allocator.c` `Makefile` and report files in this folder..
+On mira you will need a virtual env for python.
+
+```bash
+python3 -m venv .env
+souce .env/bin/activate
+
+```
+
+Put your `allocator.c` `Makefile` and report files in this folder.
 
 ## Use
 
