@@ -1,0 +1,2 @@
+# Basic check 8: mm_init succeeds on a fresh 4096-byte heap.
+HEAP 4096

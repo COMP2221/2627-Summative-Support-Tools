@@ -1,0 +1,3 @@
+# Basic check 9: a 128-byte allocation is inside the heap and 40-byte aligned.
+HEAP 4096
+MALLOC 0 128
