@@ -74,10 +74,7 @@ item() {
         printf '</a></div><div class="testCase--body"><pre>'
         printf '%s' "$4" | esc
         printf '</pre>'
-        if [ -n "${5:-}" ]; then
-            [ -f .check/image_warnings.html ] && cat .check/image_warnings.html
-            printf '<iframe src="report.html" title="Your report"></iframe>'
-        fi
+        [ -n "${5:-}" ] && printf '<iframe src="report.html" title="Your report"></iframe>'
         printf '</div></li>\n'
     } >> "$file"
 }
@@ -330,11 +327,12 @@ $detail"
 # The report, as it will be marked: the same renderer as the autograder.
 # ---------------------------------------------------------------------------
 # image_warnings: what the autograder will do to the images in the report, with a Low / Medium /
-# Severe level (report_images.py is the autograder's own code). Never counts as a failure.
+# Severe level (report_images.py is the autograder's own code). It prints the notes and adds the
+# same box to report.html. Never counts as a failure.
 image_warnings() {
     echo
     if "$PYTHON" -c "import PIL" 2>/dev/null; then
-        "$PYTHON" report_images.py report.html .check/image_warnings.html
+        "$PYTHON" report_images.py report.html
     else
         echo "Your images were not checked: install Pillow with"
         echo "  $PYTHON -m pip install -r requirements.txt"
@@ -344,7 +342,6 @@ image_warnings() {
 
 render_report() {
     local title="Your report, as it will be marked" status
-    rm -f .check/image_warnings.html
     if ! "$PYTHON" -c "import mistune" 2>/dev/null; then
         FAILURES=$((FAILURES + 1))
         echo "FAIL     The Python package mistune is not installed. Run once:"

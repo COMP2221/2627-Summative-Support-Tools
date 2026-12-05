@@ -352,16 +352,19 @@ def _overall(sections: List[Tuple[str, int]], notes: List[ImageNote], limit: int
     return max(levels or [LOW], key=_RANK.get)
 
 
-def warnings_html(sections: List[Tuple[str, int]], notes: List[ImageNote], limit: int) -> str:
+def warnings_html(sections: List[Tuple[str, int]], notes: List[ImageNote], limit: int,
+                  inset: int = 20) -> str:
     """The "output space and images" box for the first report item.
 
     ``sections`` are (name, output characters) for each section item; ``limit`` is the cap.
+    ``inset`` is the side margin in pixels: 20 lines it up with the page-space box inside the
+    report wrapper, 0 when it is placed inside the page body (see ``main``).
     """
     rows = [(space_level(size, limit), name, size) for name, size in sections]
     overall = _overall(sections, notes, limit)
     lines = ['<div class="output-warnings" style="border: 1px solid #bbb; background: #fafafa; '
-             'padding: 0.6rem 0.8rem; margin: 0 20px 16px; font-family: Arial, Helvetica, sans-serif; '
-             'font-size: 0.92rem; line-height: 1.5; box-sizing: border-box; max-width: 920px; %s">' % _WRAP,
+             'padding: 0.6rem 0.8rem; margin: 0 %dpx 16px; font-family: Arial, Helvetica, sans-serif; '
+             'font-size: 0.92rem; line-height: 1.5; box-sizing: border-box; max-width: 920px; %s">' % (inset, _WRAP),
              '<p style="margin: 0 0 0.5rem"><strong>Output space and images.</strong> Gradescope shows about '
              '%s characters for each section of your report, and images count towards that. When a section '
              'would go over, its images are compressed or, in the worst case, not shown. <em>Low</em>: nothing '
@@ -413,11 +416,12 @@ OUTPUT_LIMIT = 90000     # characters of output per report item (grader_config.j
 
 
 def main(argv: List[str]) -> int:
-    """``python3 report_images.py report.html [warnings.html]``
+    """``python3 report_images.py report.html``
 
-    Prints what the autograder will do to the images in a rendered report, and with a second
-    argument also writes the same box as HTML. Gradescope's styling adds characters that
-    ``report.html`` does not have yet; they are estimated here (a quarter of the text plus 800).
+    Prints what the autograder will do to the images in a rendered report, and adds the same
+    box to ``report.html`` itself, after the page-space box. Gradescope's styling adds characters
+    that ``report.html`` does not have yet; they are estimated here (a quarter of the text plus 800).
+    The images in ``report.html`` are the originals, not the compressed ones Gradescope shows.
     """
     from pathlib import Path
     try:
@@ -425,7 +429,8 @@ def main(argv: List[str]) -> int:
     except ImportError:
         print("Pillow is not installed, so your images cannot be checked: python3 -m pip install -r requirements.txt")
         return 3
-    page = Path(argv[1]).read_text(encoding="utf-8")
+    path = Path(argv[1])
+    page = path.read_text(encoding="utf-8")
     sections: List[Tuple[str, int]] = []
     notes: List[ImageNote] = []
     for name, piece in split_report(page):
@@ -439,8 +444,10 @@ def main(argv: List[str]) -> int:
             sections.append((section, len(body) + extra))
         notes.extend(section_notes)
     print(warnings_text(sections, notes, OUTPUT_LIMIT))
-    if len(argv) > 2:
-        Path(argv[2]).write_text(warnings_html(sections, notes, OUTPUT_LIMIT), encoding="utf-8")
+    if 'class="output-warnings"' not in page:        # (so running it twice adds one box)
+        box = warnings_html(sections, notes, OUTPUT_LIMIT, inset=0)
+        marker = '<section class="report-section">'
+        path.write_text(page.replace(marker, box + marker, 1) if marker in page else page, encoding="utf-8")
     return 0
 
 
