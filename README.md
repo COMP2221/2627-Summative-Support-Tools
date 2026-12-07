@@ -45,7 +45,10 @@ It does what the autograder does with your submission:
    count towards it, so keep images small: crop to the drawing, use dark pen on white paper, and
    save photos as JPEG about 900 pixels wide. The numbers are an estimate; Gradescope has the
    final say. The same box is added to the top of `report.html`, which still shows your
-   original, full-size images.
+   original, full-size images. Equations written in LaTeX between `$...$` or `$$...$$` are
+   drawn in the preview and on Gradescope alike (`\frac{a}{b}`, `x_i^2`, `\sum`, `\sqrt{x}`, Greek
+   letters and more); `{@eq:name}` numbers one and `[@eq:name]` refers to it. Unsupported LaTeX
+   is reported as an `ERROR` naming the command. The supplied `README_REPORT.md` lists everything.
 
 It also writes `results.html`: open it in a browser to see the same results laid out like the
 Gradescope page, with your report in the first box (keep `report.html` beside it).
